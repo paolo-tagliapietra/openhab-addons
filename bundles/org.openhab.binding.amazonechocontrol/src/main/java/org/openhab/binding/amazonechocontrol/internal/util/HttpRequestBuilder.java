@@ -103,10 +103,15 @@ public class HttpRequestBuilder {
     private void createRequest(URI uri, RequestParams params, HttpResponseListener responseListener) {
         Request request = httpClient.newRequest(uri).method(params.method());
         request.header(ACCEPT_LANGUAGE, "en-US");
-        request.header("DNT", "1");
         request.header("Upgrade-Insecure-Requests", "1");
         if (!params.customHeaders().containsKey(USER_AGENT.toString())) {
-            request.agent(DEFAULT_USER_AGENT);
+            if ("/nexus/v1/graphql".equals(uri.getPath())
+                    || "/api/phoenix/state".equals(uri.getPath())) {
+                request.agent("AppleWebKit PitanguiBridge/2.2.595606.0"
+                        + "-[HARDWARE=iPhone14_7][SOFTWARE=17.4.1][DEVICE=iPhone]");
+            } else {
+                request.agent(DEFAULT_USER_AGENT);
+            }
         }
         params.customHeaders().entrySet().stream().filter(h -> !h.getValue().isBlank())
                 .forEach(h -> request.header(h.getKey(), h.getValue()));
